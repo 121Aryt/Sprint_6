@@ -1,10 +1,10 @@
 import allure
 from selenium.webdriver.common.by import By
-from selenium.webdriver.support import expected_conditions as EC
-from selenium.webdriver.support.ui import WebDriverWait
+
+from pages.base_page import BasePage
 
 
-class OrderPage:
+class OrderPage(BasePage):
     NAME = (By.XPATH, "//input[@placeholder='* Имя']")
     SURNAME = (By.XPATH, "//input[@placeholder='* Фамилия']")
     ADDRESS = (By.XPATH, "//input[@placeholder='* Адрес: куда привезти заказ']")
@@ -13,15 +13,10 @@ class OrderPage:
     NEXT_BUTTON = (By.XPATH, "//button[normalize-space()='Далее']")
 
     DATE = (By.XPATH, "//input[@placeholder='* Когда привезти самокат']")
+    RENTAL_HEADER = (By.XPATH, "//div[contains(@class,'Order_Header')]")
     RENTAL_DROPDOWN = (By.CLASS_NAME, "Dropdown-control")
-
-    # Заголовок находится выше календаря и не перекрывается всплывающим окном.
-    RENTAL_HEADER = (
-        By.XPATH,
-        "//div[contains(@class,'Order_Header') and normalize-space()='Про аренду']"
-    )
-
     COMMENT = (By.XPATH, "//input[@placeholder='Комментарий для курьера']")
+
     SUBMIT_ORDER = (
         By.XPATH,
         "//div[contains(@class,'Order_Buttons')]//button[normalize-space()='Заказать']"
@@ -32,14 +27,9 @@ class OrderPage:
         "//*[contains(@class,'Order_ModalHeader') and contains(.,'Заказ оформлен')]"
     )
 
-    def __init__(self, driver):
-        self.driver = driver
-        self.wait = WebDriverWait(driver, 20)
-
+    @allure.step("Ввести значение в поле формы")
     def _type(self, locator, value):
-        field = self.wait.until(EC.visibility_of_element_located(locator))
-        field.clear()
-        field.send_keys(value)
+        self.send_keys_to_element(locator, value)
 
     @allure.step("Заполнить первую часть формы заказа")
     def fill_customer_details(self, data):
@@ -47,61 +37,44 @@ class OrderPage:
         self._type(self.SURNAME, data["surname"])
         self._type(self.ADDRESS, data["address"])
 
-        metro = self.wait.until(EC.element_to_be_clickable(self.METRO_INPUT))
-        metro.click()
+        metro = self.click_element(self.METRO_INPUT)
         metro.send_keys(data["metro"])
 
         metro_option = (
             By.XPATH,
-            f"//*[contains(@class,'select-search__row') "
-            f"and contains(normalize-space(.),'{data['metro']}')]"
+            "//*[contains(@class,'Order_MetroDropdown__option') or "
+            "contains(@class,'select-search__row')]"
+            f"[normalize-space(.)='{data['metro']}']"
         )
-        self.wait.until(EC.element_to_be_clickable(metro_option)).click()
+        self.click_element(metro_option)
 
         self._type(self.PHONE, data["phone"])
-        self.wait.until(EC.element_to_be_clickable(self.NEXT_BUTTON)).click()
+        self.click_element(self.NEXT_BUTTON)
+
+    @allure.step("Закрыть календарь выбора даты")
+    def close_datepicker(self):
+        self.click_element(self.RENTAL_HEADER)
+        self.wait_until_invisible(
+            (By.CSS_SELECTOR, ".react-datepicker-popper")
+        )
 
     @allure.step("Заполнить вторую часть формы и отправить заказ")
     def fill_rental_details_and_submit(self, data):
-        date_field = self.wait.until(EC.element_to_be_clickable(self.DATE))
-        date_field.clear()
-        date_field.send_keys(data["date"])
+        self.send_keys_to_element(self.DATE, data["date"])
+        self.close_datepicker()
 
-        # Кликаем по заголовку «Про аренду» над календарём.
-        # Это обычный клик Selenium, который снимает фокус с поля даты.
-        header = self.wait.until(EC.element_to_be_clickable(self.RENTAL_HEADER))
-        header.click()
-
-        self.wait.until(
-            EC.invisibility_of_element_located(
-                (By.CSS_SELECTOR, ".react-datepicker-popper")
-            )
-        )
-
-        rental_dropdown = self.wait.until(
-            EC.element_to_be_clickable(self.RENTAL_DROPDOWN)
-        )
-        rental_dropdown.click()
-
+        self.click_element(self.RENTAL_DROPDOWN)
         rental_option = (
             By.XPATH,
             f"//div[contains(@class,'Dropdown-option') "
             f"and normalize-space()='{data['rental_period']}']"
         )
-        self.wait.until(EC.element_to_be_clickable(rental_option)).click()
+        self.click_element(rental_option)
 
-        color_locator = (By.ID, data["color"])
-        self.wait.until(EC.element_to_be_clickable(color_locator)).click()
-
+        self.click_element((By.ID, data["color"]))
         self._type(self.COMMENT, data["comment"])
-
-        submit = self.wait.until(EC.element_to_be_clickable(self.SUBMIT_ORDER))
-        self.driver.execute_script(
-            "arguments[0].scrollIntoView({block: 'center'});", submit
-        )
-        submit.click()
-
-        self.wait.until(EC.element_to_be_clickable(self.CONFIRM_ORDER)).click()
+        self.click_element(self.SUBMIT_ORDER)
+        self.click_element(self.CONFIRM_ORDER)
 
     @allure.step("Оформить заказ с тестовыми данными")
     def create_order(self, data):
@@ -110,6 +83,4 @@ class OrderPage:
 
     @allure.step("Проверить успешное оформление заказа")
     def is_success_modal_visible(self):
-        return self.wait.until(
-            EC.visibility_of_element_located(self.SUCCESS_HEADER)
-        ).is_displayed()
+        return self.find_visible_element(self.SUCCESS_HEADER).is_displayed()
