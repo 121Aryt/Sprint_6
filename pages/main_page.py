@@ -1,67 +1,57 @@
 import allure
 from selenium.webdriver.common.by import By
-from selenium.webdriver.support import expected_conditions as EC
-from selenium.webdriver.support.ui import WebDriverWait
+
+from pages.base_page import BasePage
 
 
-class MainPage:
+class MainPage(BasePage):
     URL = "https://qa-scooter.praktikum-services.ru/"
 
     COOKIE_BUTTON = (By.ID, "rcc-confirm-button")
     ORDER_BUTTONS = (By.XPATH, "//button[normalize-space()='Заказать']")
+
     SCOOTER_LOGO = (
         By.XPATH,
-        "//a[contains(@class,'Header_LogoScooter') or contains(@class,'Header_Nav__logo') or @href='/']"
+        "//a[contains(@class,'Header_LogoScooter') or "
+        "contains(@class,'Header_Nav__logo') or @href='/']",
     )
     YANDEX_LOGO = (
         By.XPATH,
-        "//a[contains(@class,'Header_LogoYandex') or contains(@class,'Header_Link__logo') or contains(@href,'yandex')]"
+        "//a[contains(@class,'Header_LogoYandex') or "
+        "contains(@class,'Header_Link__logo') or contains(@href,'yandex')]",
     )
-
-    def __init__(self, driver):
-        self.driver = driver
-        self.wait = WebDriverWait(driver, 15)
 
     @allure.step("Открыть главную страницу Самоката")
     def open(self):
-        self.driver.get(self.URL)
-        # Баннер cookies может отсутствовать, поэтому ожидаем его недолго.
-        try:
-            self.wait.until(EC.element_to_be_clickable(self.COOKIE_BUTTON)).click()
-        except Exception:
-            pass
+        self.open_url(self.URL)
+        if self.find_elements(self.COOKIE_BUTTON):
+            self.click_element(self.COOKIE_BUTTON)
         return self
 
     @allure.step("Открыть вопрос №{index} в блоке «Вопросы о важном»")
     def click_question(self, index):
         heading = (By.ID, f"accordion__heading-{index}")
-        element = self.wait.until(EC.presence_of_element_located(heading))
-        self.driver.execute_script("arguments[0].scrollIntoView({block:'center'});", element)
-        self.wait.until(EC.element_to_be_clickable(heading)).click()
+        self.click_element(heading)
 
     @allure.step("Получить текст ответа на вопрос №{index}")
     def get_answer_text(self, index):
-        # На странице ответ расположен в панели аккордеона.
         panel = (By.ID, f"accordion__panel-{index}")
-        element = self.wait.until(EC.visibility_of_element_located(panel))
-        return element.text.strip()
+        return self.find_visible_element(panel).text.strip()
 
     @allure.step("Нажать кнопку «Заказать» с индексом {index}")
     def click_order_button(self, index):
-        buttons = self.wait.until(
-            EC.presence_of_all_elements_located(self.ORDER_BUTTONS)
-        )
+        buttons = self.wait_for_elements(self.ORDER_BUTTONS)
         if index >= len(buttons):
-            raise AssertionError(f"Найдена только {len(buttons)} кнопок «Заказать», индекс {index} недоступен")
-        button = buttons[index]
-        self.driver.execute_script("arguments[0].scrollIntoView({block:'center'});", button)
-        self.wait.until(lambda d: button.is_displayed() and button.is_enabled())
-        button.click()
+            raise AssertionError(
+                f"Найдено кнопок «Заказать»: {len(buttons)}. "
+                f"Индекс {index} недоступен."
+            )
+        self.click_web_element(buttons[index])
 
     @allure.step("Нажать на логотип Самоката")
     def click_scooter_logo(self):
-        self.wait.until(EC.element_to_be_clickable(self.SCOOTER_LOGO)).click()
+        self.click_element(self.SCOOTER_LOGO)
 
     @allure.step("Нажать на логотип Яндекса")
     def click_yandex_logo(self):
-        self.wait.until(EC.element_to_be_clickable(self.YANDEX_LOGO)).click()
+        self.click_element(self.YANDEX_LOGO)

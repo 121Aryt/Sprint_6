@@ -1,8 +1,14 @@
-﻿.venv/
+# Виртуальное окружение и служебные файлы Python
+.venv/
+venv/
 __pycache__/
+*.py[cod]
 .pytest_cache/
+.DS_Store
+
+# Сгенерированный HTML-отчёт Allure не обязателен для коммита.
+# Папка allure-results НЕ исключена: её нужно загрузить на GitHub.
+allure-report/
+
 allure-results/
 allure-report/
-.idea/
-*.pyc
-.DS_Store

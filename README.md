@@ -1,60 +1,53 @@
 # Sprint_6 — UI-тесты сервиса «Яндекс.Самокат»
 
-## Структура
+Проект содержит UI-автотесты сервиса «Яндекс.Самокат» с использованием Selenium, pytest, Page Object Model и Allure.
 
-- `pages/` — Page Object классы главной страницы и формы заказа.
-- `tests/` — тесты аккордеона, оформления заказа и логотипов.
+## Структура проекта
+
+- `pages/` — Page Object классы главной страницы, формы заказа и базовой страницы.
+- `tests/` — тесты FAQ, оформления заказа и переходов по логотипам.
 - `conftest.py` — фикстура запуска и закрытия Firefox.
 - `requirements.txt` — зависимости проекта.
+- `allure-results/` — результаты последнего запуска тестов; эту папку нужно загрузить на GitHub.
 
-## Установка (Windows 11)
+## Установка и запуск на Windows 11
 
-1. Установи Python 3.10+ и Mozilla Firefox.
+1. Установи Python 3.10 или новее и Mozilla Firefox.
 2. Открой папку проекта в VS Code.
-3. Создай и активируй виртуальное окружение:
+3. Создай виртуальное окружение:
 
-```powershell
-py -m venv .venv
-.venv\Scripts\activate
-```
+   ```powershell
+   py -m venv .venv
+   ```
 
-4. Установи зависимости:
+4. Активируй его:
 
-```powershell
-python -m pip install -r requirements.txt
-```
+   ```powershell
+   .venv\Scripts\Activate.ps1
+   ```
 
-5. Запусти тесты:
+5. Установи зависимости:
 
-```powershell
-pytest -v
-```
+   ```powershell
+   pip install -r requirements.txt
+   ```
 
-Selenium Manager обычно самостоятельно загружает подходящий GeckoDriver при первом запуске. Для этого нужен доступ в интернет.
+6. Запусти тесты и сохрани результаты Allure:
 
-## Allure
+   ```powershell
+   pytest -v --alluredir=allure-results
+   ```
 
-Установи Allure Commandline отдельно (например, через `scoop install allure`), затем выполни:
+7. Посмотри отчёт:
 
-```powershell
-pytest --alluredir=allure-results
-allure serve allure-results
-```
+   ```powershell
+   allure serve allure-results
+   ```
 
-Для генерации статического отчёта:
+Для команды `allure serve` должен быть установлен Allure Commandline.
 
-```powershell
-allure generate allure-results --clean -o allure-report
-```
+## Важно перед отправкой на GitHub
 
-## Важно
-
-После первого запуска проверь локаторы на актуальной версии учебного сайта. Если сайт изменил разметку или тексты, соответствующие локаторы в `pages/` нужно обновить. Для сдачи проекта добавь в GitHub исходники, `requirements.txt`, README и результаты Allure, если это требуется наставником. Не добавляй `.venv`, `__pycache__` и `.pytest_cache`.
-
-## ������ ����������
-
-��� ������� ���� ������ ������� �������:
-
-```bash
-pytest -v
-```
+- Не добавляй в репозиторий `.venv/`, `__pycache__/`, `.pytest_cache/`, файлы `*.pyc` и папку `allure-report/`.
+- Папку `allure-results/` не исключай из Git: по заданию результаты прогона Allure нужно загрузить в репозиторий.
+- После каждого исправления запусти тесты заново, чтобы в `allure-results/` лежали актуальные результаты.

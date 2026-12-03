@@ -1,5 +1,6 @@
 import allure
 import pytest
+
 from pages.main_page import MainPage
 from pages.order_page import OrderPage
 
@@ -36,7 +37,9 @@ ORDER_DATA = [
 class TestOrder:
 
     @pytest.mark.parametrize("data", ORDER_DATA)
-    @allure.title("Позитивное оформление заказа через кнопку №{data[button_index]}")
+    @allure.title(
+        "Позитивное оформление заказа через кнопку №{data[button_index]}"
+    )
     def test_order_positive_flow(self, driver, data):
         main_page = MainPage(driver).open()
         main_page.click_order_button(data["button_index"])
@@ -44,4 +47,6 @@ class TestOrder:
         order_page = OrderPage(driver)
         order_page.create_order(data)
 
-        assert order_page.is_success_modal_visible(), "Не появилось сообщение об успешном заказе"
+        assert order_page.is_success_modal_visible(), (
+            "Не появилось сообщение об успешном оформлении заказа"
+        )
