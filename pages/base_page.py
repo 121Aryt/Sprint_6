@@ -38,6 +38,15 @@ class BasePage:
             "arguments[0].scrollIntoView({block: 'center'});", element
         )
 
+    @allure.step("Нажать на свободную часть перекрытого элемента")
+    def _click_on_left_side(self, element):
+        # Если центральную часть перекрывает изображение, кликаем по
+        # свободной левой части того же элемента.
+        left_offset = -element.size["width"] // 2 + 15
+        ActionChains(self.driver).move_to_element_with_offset(
+            element, left_offset, 0
+        ).click().perform()
+
     @allure.step("Нажать на элемент")
     def click_element(self, locator):
         element = self.wait.until(EC.element_to_be_clickable(locator))
@@ -46,12 +55,7 @@ class BasePage:
         try:
             element.click()
         except ElementClickInterceptedException:
-            # Если центральную часть перекрывает изображение, кликаем по
-            # свободной левой части того же элемента.
-            left_offset = -element.size["width"] // 2 + 15
-            ActionChains(self.driver).move_to_element_with_offset(
-                element, left_offset, 0
-            ).click().perform()
+            self._click_on_left_side(element)
 
         return element
 
@@ -64,10 +68,7 @@ class BasePage:
         try:
             element.click()
         except ElementClickInterceptedException:
-            left_offset = -element.size["width"] // 2 + 15
-            ActionChains(self.driver).move_to_element_with_offset(
-                element, left_offset, 0
-            ).click().perform()
+            self._click_on_left_side(element)
         return element
 
     @allure.step("Ввести текст в поле")
